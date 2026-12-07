@@ -1,0 +1,53 @@
+{
+  "name": "spring-config-navigation",
+  "displayName": "Spring Config Repo Navigation",
+  "description": "Navigate local Spring config declarations and Feign controller implementations.",
+  "version": "0.2.3",
+  "publisher": "hieptran-local",
+  "license": "Apache-2.0",
+  "private": true,
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:java"],
+  "main": "./extension.js",
+  "repository": { "type": "git", "url": "https://github.com/vanhiep99w/vscode-spring-extention.git" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "npx --yes @vscode/vsce@4.1.1 package --no-rewrite-relative-links"
+  },
+  "contributes": {
+    "commands": [
+      { "command": "springConfigNavigation.findDeclaration", "title": "Spring Boot: Find config declaration" },
+      { "command": "springConfigNavigation.goToApiImplementation", "title": "Spring Boot: Go to API implementation" }
+    ],
+    "configuration": {
+      "title": "Spring Config Repo Navigation",
+      "properties": {
+        "springConfigNavigation.configRepo": {
+          "type": "string", "default": "config-repo", "scope": "resource",
+          "description": "Local config repository directory, relative to the workspace folder. Leave empty to disable external lookup."
+        },
+        "springConfigNavigation.configSearchPaths": {
+          "type": "array", "maxItems": 8, "items": { "type": "string" },
+          "default": ["{application}"], "scope": "resource",
+          "description": "Additional directories relative to the config repo. Use {application} and {profile} as whole segments. The repo root is always searched."
+        },
+        "springConfigNavigation.apiGatewayRoutes": {
+          "type": "array", "maxItems": 32, "default": [], "scope": "resource",
+          "items": {
+            "type": "object",
+            "required": ["origin", "externalPrefix", "service"],
+            "additionalProperties": false,
+            "properties": {
+              "origin": { "type": "string", "description": "Exact HTTP(S) origin, optionally with a port." },
+              "externalPrefix": { "type": "string", "description": "Literal gateway path prefix beginning with /.", "default": "/" },
+              "service": { "type": "string", "description": "Destination spring.application.name." },
+              "internalPrefix": { "type": "string", "description": "Replacement path prefix; defaults to /.", "default": "/" }
+            }
+          },
+          "description": "Editor-only gateway rewrites for Feign navigation. No network requests are made."
+        }
+      }
+    }
+  }
+}
